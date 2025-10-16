@@ -61,6 +61,22 @@ pub use anchor_derive_serde::{AnchorDeserialize, AnchorSerialize};
 pub use anchor_derive_space::InitSpace;
 pub use const_crypto::ed25519::derive_program_address;
 
+pub mod borsh {
+    pub use ::borsh_crate::*;
+    pub use ::borsh_crate::de;
+    pub use ::borsh_crate::ser;
+    pub mod io {
+        pub use ::borsh_crate::io::{Error, ErrorKind, Read, Result, Write};
+    }
+    pub mod maybestd {
+        pub use ::std::{borrow, boxed, collections, format, string, vec};
+        pub use ::std::{rc, sync};
+        pub mod io {
+            pub use ::borsh_crate::io::{Error, ErrorKind, Read, Result, Write};
+        }
+    }
+}
+
 /// Borsh is the default serialization format for instructions and accounts.
 pub use borsh::de::BorshDeserialize as AnchorDeserialize;
 pub use borsh::ser::BorshSerialize as AnchorSerialize;
@@ -97,7 +113,6 @@ pub mod solana_program {
     }
     pub mod program {
         pub use solana_cpi::*;
-        pub use solana_invoke::{invoke, invoke_signed, invoke_signed_unchecked, invoke_unchecked};
     }
 
     pub mod bpf_loader_upgradeable {
@@ -136,14 +151,33 @@ pub mod solana_program {
         pub use solana_sysvar_id::{declare_deprecated_sysvar_id, declare_sysvar_id, SysvarId};
         #[deprecated(since = "2.2.0", note = "Use `solana-sysvar` crate instead")]
         #[allow(deprecated)]
-        pub use {
-            solana_sdk_ids::sysvar::{check_id, id, ID},
-            solana_sysvar::{
-                clock, epoch_rewards, epoch_schedule, fees, is_sysvar_id, last_restart_slot,
-                recent_blockhashes, rent, rewards, slot_hashes, slot_history, stake_history,
-                Sysvar, ALL_IDS,
-            },
+        pub use solana_sdk_ids::sysvar::{check_id, id, ID};
+        pub use solana_sysvar::{
+            clock, epoch_rewards, epoch_schedule, fees, last_restart_slot, program_stubs,
+            recent_blockhashes, rent, rewards, slot_hashes, slot_history, Sysvar, SysvarSerialize,
         };
+        pub mod stake_history {
+            pub use solana_stake_interface::stake_history::{
+                StakeHistory, StakeHistoryEntry, StakeHistoryGetEntry, MAX_ENTRIES,
+            };
+            pub use solana_stake_interface::sysvar::stake_history::*;
+        }
+        pub fn is_sysvar_id(pubkey: &solana_pubkey::Pubkey) -> bool {
+            ALL_IDS.iter().any(|id| id == pubkey)
+        }
+        pub const ALL_IDS: &[solana_pubkey::Pubkey] = &[
+            clock::ID,
+            epoch_rewards::ID,
+            epoch_schedule::ID,
+            fees::ID,
+            last_restart_slot::ID,
+            recent_blockhashes::ID,
+            rent::ID,
+            rewards::ID,
+            slot_hashes::ID,
+            slot_history::ID,
+            stake_history::ID,
+        ];
         pub mod instructions {
             pub use solana_instruction::{BorrowedAccountMeta, BorrowedInstruction};
             #[cfg(not(target_os = "solana"))]
@@ -528,7 +562,7 @@ pub mod prelude {
     pub use crate::solana_program::sysvar::Sysvar as SolanaSysvar;
     pub use crate::solana_program::*;
     pub use anchor_attribute_error::*;
-    pub use borsh;
+    pub use crate::borsh;
     pub use error::*;
     pub use thiserror;
 

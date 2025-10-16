@@ -759,6 +759,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires network access"]
     fn test_get_anchor_version_from_commit() {
         let version =
             get_anchor_version_from_commit("e1afcbf71e0f2e10fae14525934a6a68479167b9").unwrap();
@@ -769,6 +770,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires network access"]
     fn test_check_and_get_full_commit_when_full_commit() {
         assert_eq!(
             check_and_get_full_commit("e1afcbf71e0f2e10fae14525934a6a68479167b9").unwrap(),
@@ -777,6 +779,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires network access"]
     fn test_check_and_get_full_commit_when_partial_commit() {
         assert_eq!(
             check_and_get_full_commit("e1afcbf").unwrap(),

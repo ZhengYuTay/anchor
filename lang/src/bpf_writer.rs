@@ -24,7 +24,9 @@ impl Write for BpfWriter<&mut [u8]> {
             self.inner.len().saturating_sub(self.pos as usize),
             buf.len(),
         );
-        sol_memcpy(&mut self.inner[(self.pos as usize)..], buf, amt);
+        unsafe {
+            sol_memcpy(&mut self.inner[(self.pos as usize)..], buf, amt);
+        }
         self.pos += amt as u64;
         Ok(amt)
     }

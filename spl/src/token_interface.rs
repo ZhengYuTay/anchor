@@ -1,22 +1,23 @@
 use anchor_lang::__private::bytemuck::Pod;
 use anchor_lang::solana_program::program_pack::Pack;
 use anchor_lang::solana_program::pubkey::Pubkey;
-use spl_token_2022::extension::ExtensionType;
-use spl_token_2022::extension::{BaseStateWithExtensions, Extension, StateWithExtensions};
 use std::ops::Deref;
+
+use crate::spl_token_2022::extension::ExtensionType;
+use crate::spl_token_2022::extension::{BaseStateWithExtensions, Extension, StateWithExtensions};
 
 pub use crate::token_2022::*;
 #[cfg(feature = "token_2022_extensions")]
 pub use crate::token_2022_extensions::*;
 
-static IDS: [Pubkey; 2] = [spl_token::ID, spl_token_2022::ID];
+static IDS: [Pubkey; 2] = [crate::spl_token::ID, crate::spl_token_2022::ID];
 
 #[derive(Clone, Debug, Default, PartialEq, Copy)]
-pub struct TokenAccount(spl_token_2022::state::Account);
+pub struct TokenAccount(crate::spl_token_2022::state::Account);
 
 impl anchor_lang::AccountDeserialize for TokenAccount {
     fn try_deserialize_unchecked(buf: &mut &[u8]) -> anchor_lang::Result<Self> {
-        spl_token_2022::extension::StateWithExtensions::<spl_token_2022::state::Account>::unpack(
+        crate::spl_token_2022::extension::StateWithExtensions::<crate::spl_token_2022::state::Account>::unpack(
             buf,
         )
         .map(|t| TokenAccount(t.base))
@@ -33,7 +34,7 @@ impl anchor_lang::Owners for TokenAccount {
 }
 
 impl Deref for TokenAccount {
-    type Target = spl_token_2022::state::Account;
+    type Target = crate::spl_token_2022::state::Account;
 
     fn deref(&self) -> &Self::Target {
         &self.0
@@ -41,11 +42,11 @@ impl Deref for TokenAccount {
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Copy)]
-pub struct Mint(spl_token_2022::state::Mint);
+pub struct Mint(crate::spl_token_2022::state::Mint);
 
 impl anchor_lang::AccountDeserialize for Mint {
     fn try_deserialize_unchecked(buf: &mut &[u8]) -> anchor_lang::Result<Self> {
-        spl_token_2022::extension::StateWithExtensions::<spl_token_2022::state::Mint>::unpack(buf)
+        crate::spl_token_2022::extension::StateWithExtensions::<crate::spl_token_2022::state::Mint>::unpack(buf)
             .map(|t| Mint(t.base))
             .map_err(Into::into)
     }
@@ -60,7 +61,7 @@ impl anchor_lang::Owners for Mint {
 }
 
 impl Deref for Mint {
-    type Target = spl_token_2022::state::Mint;
+    type Target = crate::spl_token_2022::state::Mint;
 
     fn deref(&self) -> &Self::Target {
         &self.0
@@ -81,10 +82,10 @@ pub type ExtensionsVec = Vec<ExtensionType>;
 pub fn find_mint_account_size(extensions: Option<&ExtensionsVec>) -> anchor_lang::Result<usize> {
     if let Some(extensions) = extensions {
         Ok(ExtensionType::try_calculate_account_len::<
-            spl_token_2022::state::Mint,
+            crate::spl_token_2022::state::Mint,
         >(extensions)?)
     } else {
-        Ok(spl_token_2022::state::Mint::LEN)
+        Ok(crate::spl_token_2022::state::Mint::LEN)
     }
 }
 
@@ -93,7 +94,7 @@ pub fn get_mint_extension_data<T: Extension + Pod>(
 ) -> anchor_lang::Result<T> {
     let mint_data = account.data.borrow();
     let mint_with_extension =
-        StateWithExtensions::<spl_token_2022::state::Mint>::unpack(&mint_data)?;
+        StateWithExtensions::<crate::spl_token_2022::state::Mint>::unpack(&mint_data)?;
     let extension_data = *mint_with_extension.get_extension::<T>()?;
     Ok(extension_data)
 }

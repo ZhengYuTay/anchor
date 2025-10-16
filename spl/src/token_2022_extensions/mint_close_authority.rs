@@ -3,6 +3,8 @@ use anchor_lang::solana_program::pubkey::Pubkey;
 use anchor_lang::Result;
 use anchor_lang::{context::CpiContext, Accounts};
 
+use crate::spl_token_2022;
+
 pub fn mint_close_authority_initialize<'info>(
     ctx: CpiContext<'_, '_, '_, 'info, MintCloseAuthorityInitialize<'info>>,
     authority: Option<&Pubkey>,

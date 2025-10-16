@@ -3,6 +3,7 @@
 use crate::error::ErrorCode;
 use crate::solana_program::account_info::AccountInfo;
 use crate::solana_program::instruction::AccountMeta;
+use crate::solana_program::sysvar::SysvarSerialize;
 use crate::solana_program::pubkey::Pubkey;
 use crate::{Accounts, AccountsExit, Key, Result, ToAccountInfos, ToAccountMetas};
 use std::collections::BTreeSet;
@@ -44,7 +45,10 @@ impl<T: crate::solana_program::sysvar::Sysvar + fmt::Debug> fmt::Debug for Sysva
     }
 }
 
-impl<'info, T: crate::solana_program::sysvar::Sysvar> Sysvar<'info, T> {
+impl<'info, T> Sysvar<'info, T>
+where
+    T: crate::solana_program::sysvar::Sysvar + SysvarSerialize,
+{
     pub fn from_account_info(acc_info: &'info AccountInfo<'info>) -> Result<Sysvar<'info, T>> {
         match T::from_account_info(acc_info) {
             Ok(val) => Ok(Sysvar {
@@ -56,7 +60,10 @@ impl<'info, T: crate::solana_program::sysvar::Sysvar> Sysvar<'info, T> {
     }
 }
 
-impl<T: crate::solana_program::sysvar::Sysvar> Clone for Sysvar<'_, T> {
+impl<T> Clone for Sysvar<'_, T>
+where
+    T: crate::solana_program::sysvar::Sysvar + SysvarSerialize,
+{
     fn clone(&self) -> Self {
         Self {
             info: self.info,
@@ -65,7 +72,10 @@ impl<T: crate::solana_program::sysvar::Sysvar> Clone for Sysvar<'_, T> {
     }
 }
 
-impl<'info, B, T: crate::solana_program::sysvar::Sysvar> Accounts<'info, B> for Sysvar<'info, T> {
+impl<'info, B, T> Accounts<'info, B> for Sysvar<'info, T>
+where
+    T: crate::solana_program::sysvar::Sysvar + SysvarSerialize,
+{
     fn try_accounts(
         _program_id: &Pubkey,
         accounts: &mut &'info [AccountInfo<'info>],

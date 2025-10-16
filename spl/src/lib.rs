@@ -34,3 +34,9 @@ pub mod memo;
 
 #[cfg(feature = "idl-build")]
 mod idl_build;
+
+#[cfg(feature = "token")]
+pub use token::spl_token;
+
+#[cfg(feature = "token_2022")]
+pub use token_2022::spl_token_2022;

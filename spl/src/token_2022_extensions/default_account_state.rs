@@ -2,6 +2,7 @@ use anchor_lang::solana_program::account_info::AccountInfo;
 use anchor_lang::solana_program::pubkey::Pubkey;
 use anchor_lang::Result;
 use anchor_lang::{context::CpiContext, Accounts};
+use crate::spl_token_2022;
 use spl_token_2022::state::AccountState;
 
 pub fn default_account_state_initialize<'info>(

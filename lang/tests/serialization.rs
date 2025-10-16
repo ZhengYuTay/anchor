@@ -1,3 +1,4 @@
+use anchor_lang::borsh;
 use anchor_lang::{AnchorDeserialize, AnchorSerialize, Discriminator, InstructionData};
 
 #[test]

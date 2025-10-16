@@ -11,7 +11,7 @@ use anchor_lang::{
     },
     Accounts, Result,
 };
-use borsh::BorshDeserialize;
+use anchor_lang::prelude::borsh::BorshDeserialize;
 use std::ops::Deref;
 
 // CPI functions
